@@ -16,7 +16,7 @@ docker compose up
 ```
 
 ### Run local profile
-1. set values in .env.local file following template .env.template
+1. set values in .env.local file following template .env.local.template
 2. run docker compose
 ```bash
 docker compose --profile local --env-file .env.local up
