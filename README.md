@@ -8,15 +8,16 @@
 
 ## Setup docker-compose
 
+### Run dev
 1. set values in .env file following template .env.template
-2. run docker compose up
-
-### Run dev profile
+2. run docker compose
 ```bash
-docker compose --profile dev up
+docker compose up
 ```
 
-### Run prod profile
+### Run local profile
+1. set values in .env.local file following template .env.local.template
+2. run docker compose
 ```bash
-docker compose --profile prod up
+docker compose --profile local --env-file .env.local up
 ```

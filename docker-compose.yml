@@ -12,40 +12,7 @@ services:
       - game-backend
     networks:
       - intra-net
-    profiles:
-      - prod
-  nginx-dev:
-    image: chainguard/nginx:latest
-    volumes:
-      - ./nginx-dev:/etc/nginx/conf.d:ro
-    ports:
-      - "80:80"
-    extra_hosts:
-      - "host.docker.internal:host-gateway" # Adds the magic hostname
-    depends_on:
-      - kratos
-      - game-backend-dev
-    networks:
-      - intra-net
-    profiles:
-      - dev
   game-backend:
-    build:
-      context: ./backend
-      dockerfile: Dockerfile
-    ports:
-      - "8080:8080"
-    environment:
-      - DBSTRING=${DBSTRING}
-      - KRATOS_URL=${KRATOS_URL}
-    depends_on:
-      - game-db
-    networks:
-      - intra-net
-      - game-net
-    profiles:
-      - prod
-  game-backend-dev:
     build:
       context: ./backend
       dockerfile: Dockerfile.dev
@@ -63,12 +30,12 @@ services:
     cap_add:
       - SYS_PTRACE # required for Delve to work
     depends_on:
-      - game-db
+      game-db:
+        condition: service_healthy
+        required: false
     networks:
       - intra-net
       - game-net
-    profiles:
-      - dev
   game-db:
     image: postgres:alpine
     restart: unless-stopped
@@ -82,6 +49,8 @@ services:
       - game_postgres_data:/var/lib/postgresql
     networks:
       - game-net
+    profiles:
+      - local
   kratos-db:
     image: postgres:alpine
     restart: unless-stopped
@@ -95,6 +64,8 @@ services:
       - kratos_postgres_data:/var/lib/postgresql
     networks:
       - kratos-net
+    profiles:
+      - local
   kratos-migrate:
     image: oryd/kratos:v26.2.0
     restart: on-failure
@@ -108,10 +79,16 @@ services:
     networks:
       - kratos-net
     depends_on:
-      - kratos-db
+      kratos-db:
+        condition: service_healthy
+        required: false
   kratos:
     depends_on:
-      - kratos-migrate
+      kratos-migrate:
+        condition: service_completed_successfully
+      kratos-db:
+        condition: service_healthy
+        required: false
     image: oryd/kratos:v26.2.0
     ports:
       - '4433:4433' # public
