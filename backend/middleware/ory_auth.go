@@ -19,7 +19,7 @@ func NewAuthMiddleware() *kratosMiddleware {
 	configuration := ory.NewConfiguration()
 	configuration.Servers = []ory.ServerConfiguration{
 		{
-			URL: os.Getenv("KRATOS_URL"), // Kratos Admin API
+			URL: os.Getenv("KRATOS_URL"), // Kratos public Frontend API (port 4433)
 		},
 	}
 	return &kratosMiddleware{

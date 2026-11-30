@@ -1,0 +1,107 @@
+version: v0.13.0
+
+dsn: ${DSN}
+
+serve:
+  public:
+    base_url: ${PUBLIC_URL}
+    cors:
+      enabled: true
+      allowed_origins:
+        - ${WEB_ORIGIN}
+      allowed_methods:
+        - POST
+        - GET
+        - PUT
+        - PATCH
+        - DELETE
+        - OPTIONS
+      allowed_headers:
+        - Authorization
+        - Cookie
+        - Content-Type
+      exposed_headers:
+        - Content-Type
+        - Set-Cookie
+      allow_credentials: true
+  admin:
+    base_url: ${ADMIN_URL}
+
+selfservice:
+  default_browser_return_url: ${WEB_ORIGIN}/
+  allowed_return_urls:
+    - ${WEB_ORIGIN}
+
+  methods:
+    password:
+      enabled: true
+
+  flows:
+    error:
+      ui_url: ${WEB_ORIGIN}/error
+
+    settings:
+      ui_url: ${WEB_ORIGIN}/settings
+      privileged_session_max_age: 15m
+      required_aal: highest_available
+
+    recovery:
+      enabled: true
+      ui_url: ${WEB_ORIGIN}/auth/recovery
+      use: code
+
+    verification:
+      enabled: false
+      ui_url: ${WEB_ORIGIN}/auth/verification
+      use: code
+      after:
+        default_browser_return_url: ${WEB_ORIGIN}/welcome
+
+    logout:
+      after:
+        default_browser_return_url: ${WEB_ORIGIN}/auth/login
+
+    login:
+      ui_url: ${WEB_ORIGIN}/auth/login
+      lifespan: 10m
+
+    registration:
+      lifespan: 10m
+      ui_url: ${WEB_ORIGIN}/auth/registration
+      after:
+        password:
+          hooks:
+            - hook: session
+
+log:
+  level: info
+  format: json
+  leak_sensitive_values: false
+
+secrets:
+  cookie:
+    - ${SECRETS_COOKIE}
+  cipher:
+    - ${SECRETS_CIPHER}
+
+ciphers:
+  algorithm: xchacha20-poly1305
+
+hashers:
+  algorithm: bcrypt
+  bcrypt:
+    cost: 8
+
+identity:
+  default_schema_id: default
+  schemas:
+    - id: default
+      url: file:///etc/config/kratos/identity.schema.json
+
+session:
+  cookie:
+    domain: ${COOKIE_DOMAIN}
+    same_site: Lax
+
+feature_flags:
+  use_continue_with_transitions: true

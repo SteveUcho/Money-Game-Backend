@@ -1,9 +1,12 @@
-FROM cgr.dev/chainguard/go AS builder
-COPY . /app
-RUN cd /app && go build
+FROM golang:1.26.10 AS builder
+WORKDIR /app
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 go build -o /app/backend .
 
-FROM cgr.dev/chainguard/glibc-dynamic
-COPY --from=builder /app/backend .
+FROM cgr.dev/chainguard/static:latest
+COPY --from=builder /app/backend /backend
 
 EXPOSE 8080
 
