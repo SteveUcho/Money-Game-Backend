@@ -1,4 +1,4 @@
-version: v0.13.0
+version: v26.2.0
 
 serve:
   public:
@@ -49,6 +49,7 @@ selfservice:
     registration:
       lifespan: 10m
       ui_url: http://127.0.0.1/auth/registration
+      style: unified
       after:
         password:
           hooks:
@@ -72,7 +73,7 @@ ciphers:
 hashers:
   algorithm: bcrypt
   bcrypt:
-    cost: 8
+    cost: 12
 
 identity:
   default_schema_id: default

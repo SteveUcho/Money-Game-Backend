@@ -1,4 +1,4 @@
-version: v0.13.0
+version: v26.2.0
 
 dsn: ${DSN}
 
@@ -68,6 +68,7 @@ selfservice:
     registration:
       lifespan: 10m
       ui_url: ${WEB_ORIGIN}/auth/registration
+      style: unified
       after:
         password:
           hooks:
@@ -90,7 +91,7 @@ ciphers:
 hashers:
   algorithm: bcrypt
   bcrypt:
-    cost: 8
+    cost: 12
 
 identity:
   default_schema_id: default
