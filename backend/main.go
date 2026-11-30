@@ -9,6 +9,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/gin-contrib/cors"
 	"github.com/gin-gonic/gin"
 	"github.com/joho/godotenv"
 
@@ -48,6 +49,14 @@ func main() {
 	}
 
 	router := gin.Default()
+	if webOrigin := os.Getenv("WEB_ORIGIN"); webOrigin != "" {
+		router.Use(cors.New(cors.Config{
+			AllowOrigins:     []string{webOrigin},
+			AllowMethods:     []string{"GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"},
+			AllowHeaders:     []string{"Origin", "Content-Type", "Accept", "Authorization"},
+			AllowCredentials: true,
+		}))
+	}
 	kratos := middleware.NewAuthMiddleware()
 
 	// Websocket group
@@ -97,8 +106,12 @@ func main() {
 		})
 	})
 
+	port := os.Getenv("PORT")
+	if port == "" {
+		port = "8080"
+	}
 	srv := &http.Server{
-		Addr:              ":8080",
+		Addr:              ":" + port,
 		Handler:           router,
 		ReadHeaderTimeout: 5 * time.Second,
 	}
